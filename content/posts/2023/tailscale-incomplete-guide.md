@@ -101,7 +101,7 @@ powershell Invoke-WmiMethod Win32_Process Create \"powershell Restart-Service Ta
 远程桌面需要Windows专业版及以上的版本，如果是家庭版系统的话：
 
 - 可以挂载专业版的安装镜像，然后选择保留数据升级。
-- 可以使用 RDPWarp、SuperRDP2 之类的软件开启远程桌面服务。
+- 可以使用 RDPWrap、SuperRDP2 之类的软件开启远程桌面服务。
 
 在“Windows 设置-系统-远程桌面”中启用远程连接。
 

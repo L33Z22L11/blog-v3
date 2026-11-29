@@ -2,7 +2,7 @@
 title: Windows 终端体验优化指南
 description: 一篇优化 Windows Terminal 体验的指南，涵盖 PowerShell 增强、Oh My Posh 主题配置、集成 Git Bash 以及终端美化等方面。
 date: 2024-06-16 22:48:57
-updated: 2024-11-02 17:55:29
+updated: 2026-11-28 19:29:00
 image: https://assets.zhilu.cyou/cover3/windows-terminal.jpg
 categories: [技术]
 tags: [Windows, PowerShell, 命令行]
@@ -49,20 +49,35 @@ PSReadLine 模块会提供自动补全功能，Windows PowerShell 安装的是�
   ```powershell [$PROFILE]
   # 按 Tab 键显示补全菜单，按方向键切换选项
   Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
-  # 启用行内自动补全，按右方向键补全
-  Set-PSReadLineOption -PredictionSource History
-  # 启用自动补全列表，按 F2 也可以切换行内补全和补全列表
-  # Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView
+  # 仅在交互式虚拟终端启用预测补全，避免非交互或 SSH 单条命令执行时报错
+  if ($Host.UI.SupportsVirtualTerminal -and -not [Console]::IsOutputRedirected) {
+      # 启用行内自动补全，按右方向键补全
+      Set-PSReadLineOption -PredictionSource History
+      # 启用自动补全列表，按 F2 也可以切换行内补全和补全列表
+      # Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView
+  }
   # 行内自动补全使用 Ctrl+右方向键 按单词补全
   Set-PSReadLineKeyHandler -Chord "Ctrl+RightArrow" -Function ForwardWord
   ```
+
+### 将默认输出编码改为 UTF-8
+
+Windows PowerShell 5.1 中使用 `>` / `>>`{lang="powershell"} 重定向（底层调用 `Out-File`{lang="powershell"}）默认写入 **UTF-16 LE** 编码，生成配置文件（如 `echo "xx" > x.config`{lang="powershell"}）时极易导致其他程序解析失败；同时控制台与管道默认沿用系统编码（中文系统为 GBK），也容易出现乱码。
+
+- 更推荐直接安装新版 **PowerShell**（`winget install Microsoft.PowerShell`{lang="sh" copy}），其默认文件与控制台编码已统一为 **UTF-8 无 BOM**。
+- 如果仍使用 Windows PowerShell 5.1，可写入系统级配置文件 `$PROFILE.AllUsersAllHosts`{lang="powershell"}（需管理员权限打开，且已配置 `RemoteSigned` 执行策略）：
+
+  ```powershell [$PROFILE.AllUsersAllHosts]
+  $OutputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+  $PSDefaultParameterValues['*:Encoding'] = 'utf8'
+  ```
+
+  > 在 Windows PowerShell 5.1 中 `'utf8'`{lang="powershell"} 参数写出的文件仍会带 UTF-8 BOM（比默认的 UTF-16 LE 安全得多，若工具严格要求无 BOM 建议直接使用新版 `pwsh`）。也可在 Windows「区域 → 管理 → 更改系统区域设置」中勾选「Beta 版：使用 Unicode UTF-8 提供全球语言支持」（重启生效），无需修改 Profile，但极少数老旧 GBK 软件界面可能乱码。
 
 ### 小技巧
 
 - 快速切换到管理员终端（需要配置 OpenSSH 服务）
   :copy{prompt="PS>" code="ssh localhost"}
-- 在配置文件中添加此行，快速进入 Git Bash
-  :copy{prompt="$PROFILE" lang="powershell" code="Set-Alias bash $env:ProgramFiles\Git\bin\bash"}
 - 在配置文件中添加此行，按 `Ctrl+D` 退出 PowerShell
   :copy{prompt="$PROFILE" lang="powershell" code="Set-PSReadlineKeyHandler -Chord Ctrl+d -Function DeleteCharOrExit"}
 
@@ -90,7 +105,7 @@ PSReadLine 模块会提供自动补全功能，Windows PowerShell 安装的是�
 
 ## Git Bash
 
-在安装了 Git for Windows 后，可以将 Git Bash 添加到 Windows Terminal 中。
+在安装了 Git for Windows 后，新版 Windows Terminal 通常会自动识别并添加 Git Bash；若未自动出现，可以手动添加：
 
 - 打开 Windows Terminal 设置
 - 配置文件 - 添加新配置文件
@@ -158,7 +173,7 @@ Fastfetch 还支持更进一步地定义配置文件。
 - 获取命令位置（类似于 Linux 的 `which`{lang="sh"}）
   :copy{prompt="PS>" code="(Get-Command <command>).Definition"}
   :copy{prompt="PS>" code="where.exe <command>"}
-- 在此次打开文件资源管理器
+- 在此处打开文件资源管理器
   :copy{prompt="PS>" code="explorer ."}
 - 在无网状态下开启移动热点
   :copy{prompt="PS>" code="[Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager,Windows.Networking.NetworkOperators,ContentType=WindowsRuntime]::CreateFromConnectionProfile([Windows.Networking.Connectivity.NetworkInformation,Windows.Networking.Connectivity,ContentType=WindowsRuntime]::GetInternetConnectionProfile()).StartTetheringAsync()"}

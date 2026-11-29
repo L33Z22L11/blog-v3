@@ -2,7 +2,7 @@
 title: VS Code 简单配置项
 description: 简单配置 VS Code，启用字体连字、平滑滚动、自动换行等功能，并提供了前端实用配置和常用快捷键，提升编辑器体验。
 date: 2023-04-13 20:05:50
-updated: 2024-12-18 22:13:41
+updated: 2026-11-28 19:29:00
 image: https://assets.zhilu.cyou/cover2/vscode-simple-config.jpg
 categories: [技术]
 tags: [VS Code, 开发环境]
@@ -10,13 +10,13 @@ tags: [VS Code, 开发环境]
 
 ## 主题和图标
 
-我先前常用 OneDark Pro 主题搭配 Material Icon Theme 图标包。目前在用 Catppuccin Mocha 主题和图标包，这个主题具有彩虹色标题和括号对，非常有趣。
+我先前常用 OneDark Pro 主题搭配 Material Icon Theme 图标包。目前在用 Catppuccin 主题和图标包，配合系统明暗自动切换（深色用 `Catppuccin Mocha`、浅色用 `Catppuccin Frappé` 或 `Macchiato`），这个主题具有彩虹色标题和括号对，非常有趣。
 
 使用 Material Product Icons 产品图标可以显著增强图标可读性。
 
 ## 配置文件
 
-如果你想获得与我接近的体验，可以选择性地添加以下配置。
+配置文件路径在 Windows 下通常为 `%APPDATA%\Code\User\settings.json`，在 macOS 下为 `~/Library/Application Support/Code/User/settings.json`（也可以在命令面板搜索 `Preferences: Open User Settings (JSON)` 直接打开）。如果你想获得与我接近的体验，可以选择性地添加以下配置。
 
 ### 基础样式
 
@@ -38,8 +38,13 @@ tags: [VS Code, 开发环境]
   "terminal.integrated.fontSize": 15,
   // Ctrl+滚轮 缩放终端字体大小
   // "terminal.integrated.mouseWheelZoom": true,
+  // 随系统自动切换明暗主题
+  "window.autoDetectColorScheme": true,
   // 编辑器选项卡自动换行而非横向滚动
   "workbench.editor.wrapTabs": true,
+  "workbench.iconTheme": "catppuccin-mocha",
+  "workbench.preferredDarkColorTheme": "Catppuccin Mocha",
+  "workbench.preferredLightColorTheme": "Catppuccin Frappé",
 }
 ```
 
@@ -59,8 +64,8 @@ tags: [VS Code, 开发环境]
   "editor.minimap.scale": 2,
   // 缩略图高亮当前所在区域
   "editor.minimap.showSlider": "always",
-  // 缩略图自适应宽度
-  "editor.minimap.size": "fit",
+  // 缩略图高度自适应填充
+  "editor.minimap.size": "fill",
   // 最后一空行淡化行号
   "editor.renderFinalNewline": "dimmed",
   // 编辑器平滑滚动动画
@@ -69,7 +74,7 @@ tags: [VS Code, 开发环境]
   "terminal.integrated.smoothScrolling": true,
   // 终端当前命令吸附至顶端
   // "terminal.integrated.stickyScroll.enabled": true,
-  // 设置窗口标题栏外观，可以屏蔽 Linux 的默认 GTK 样式
+  // Linux 下推荐设为 custom，以屏蔽默认 GTK 标题栏外观
   "window.titleBarStyle": "custom",
   // 设置工作台活动栏（左侧栏）图标置顶，增加横向空间
   // "workbench.activityBar.location": "top",
@@ -105,6 +110,8 @@ tags: [VS Code, 开发环境]
   "editor.formatOnType": true,
   // 自动检测文件编码
   "files.autoGuessEncoding": true,
+  // 关闭 AI 提交信息自动附加 Co-Author
+  "git.addAICoAuthor": "off",
   // Git 定时拉取
   "git.autofetch": true,
   // 编辑器行内显示 Git blame 追溯信息
@@ -117,6 +124,14 @@ tags: [VS Code, 开发环境]
   "git.enableSmartCommit": true,
   // 集成终端中 Git 触发编辑器时使用 VS Code
   "git.terminalGitEditor": true,
+  // 在写作类文本和提交输入框中关闭行内补全打扰
+  "github.copilot.enable": {
+    "*": true,
+    "markdown": false,
+    "mdc": false,
+    "plaintext": false,
+    "scminput": false,
+  },
   // 增大集成终端最大记录行数
   "terminal.integrated.scrollback": 10000,
   // 默认在新窗口中打开文件夹

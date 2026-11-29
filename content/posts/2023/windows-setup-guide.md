@@ -2,7 +2,7 @@
 title: Windows 安装指南
 description: 使用 Ventoy、微 PE、Dism++ 安装系统，绕过账户限制并激活 Office 与 Windows，合理分区布局使数据安全有序。
 date: 2023-09-24 12:00:00
-updated: 2025-03-30 15:02:31
+updated: 2026-11-28 19:29:00
 image: https://assets.zhilu.cyou/cover2/windows-setup-guide.jpg
 categories: [技术]
 tags: [Windows, 系统安装]
@@ -24,9 +24,9 @@ tags: [Windows, 系统安装]
 > 9. 设置Windows密码和Hello功能。
 > 10. 使用Office Tool Plus安装并激活Office。
 > 11. 使用HEU KMS Activator激活Windows。
-> 11. 初步配置winget。
-> 12. 安装驱动。
-> 13. 存储分区规划:程序默认安装在C盘，个人文件独立一盘，数据如游戏、虚拟机等独立一盘。
+> 12. 初步配置winget。
+> 13. 安装驱动。
+> 14. 存储分区规划:程序默认安装在C盘，个人文件独立一盘，数据如游戏、虚拟机等独立一盘。
 
 ## 给U盘安装ventoy
 
@@ -115,8 +115,9 @@ tags: [Windows, 系统安装]
 - 输入`oobe\BypassNRO.cmd`{lang="cmd"}并按下回车，电脑会重启
 - 在联网界面中，点击“我没有Internet连接”和“继续执行受限设置”
 
-> 微软似乎已禁用BypassNRO，需要通过注册表设置键值绕过联网
+> 微软已逐步移除 `BypassNRO.cmd`{lang="cmd"}，新版系统可通过以下任意一条命令绕过联网：
 >
+> :copy{prompt code="start ms-cxh:localonly"}
 > :copy{prompt code="reg add &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE&quot; /v bypassnro /t REG_DWORD /d 1 /f"}
 
 ## 设置非中文用户名和空密码
@@ -151,7 +152,7 @@ tags: [Windows, 系统安装]
   - 点击“添加语言”按钮，选择合适的语言
 - 点击页面顶部的“开始部署”
 - 等待Office安装完成
-- 按下Ctrl+Shift+P，输入下列命令之一，或者也可以去[激活入门教程](https://www.coolhub.top/archives/14#:~:text=%E8%87%AA%E5%8A%A8%E6%BF%80%E6%B4%BB%20Office)中查看：
+- 按下Ctrl+Shift+P，输入下列命令之一（公共 KMS 服务器随时可能失效，请以实际可用为准），或者也可以去[激活入门教程](https://www.coolhub.top/archives/14#:~:text=%E8%87%AA%E5%8A%A8%E6%BF%80%E6%B4%BB%20Office)中查看：
   :copy{prompt code="ospp /inslicid MondoVolume /sethst:kms.loli.beer /setprt:1688 /act"}
   :copy{prompt code="ospp /inslicid MondoVolume /sethst:kms.03k.org /setprt:1688 /act"}
 - 等待Office激活成功

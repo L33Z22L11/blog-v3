@@ -2,7 +2,7 @@
 title: 我的macOS与AI环境配置偏好
 description: 记录我的macOS环境配置，包括终端、Coding Agent和实用软件。
 date: 2026-11-22 18:36:58
-updated: 2026-11-22 23:01:35
+updated: 2026-11-28 19:29:00
 image: # 封面图推荐 2:1，不含与标题重复的文字
 categories: [技术]
 tags: [macOS, zsh, AI, 环境配置, Herdr]
@@ -66,6 +66,11 @@ tags: [macOS, zsh, AI, 环境配置, Herdr]
    bindkey '^[[3;3~' kill-word      # Option+Delete 向右删词
 
    zstyle ':completion:*' menu select
+
+   # 清除从 herdr 后台继承的 NO_COLOR，恢复程序自动颜色检测
+   if [[ "$HERDR_ENV" == "1" ]]; then
+     unset NO_COLOR
+   fi
    ```
 3. 重启zsh
    :copy{code="exec zsh"}
@@ -169,10 +174,43 @@ tags: [macOS, zsh, AI, 环境配置, Herdr]
    [features]
    acp_chats = false
    ```
+5. 关闭 Sheprd 在 macOS 下的默认字体平滑，避免深色模式下字体偏粗、发虚（执行后重启 Sheprd 生效）
+   :copy{code="defaults write so.pen.herdr-gpui AppleFontSmoothing -int 0"}
+
+### Antigravity CLI
+
+配合 Herdr / Sheprd 的 `terminal_title_stripped` 展示当前对话标题，可以通过 `title.sh` 同步 Antigravity CLI 的终端标题：
+
+1. 安装 `jq`
+   :copy{code="brew install jq"}
+2. 创建 `~/.gemini/antigravity-cli/title.sh`
+   ```sh [~/.gemini/antigravity-cli/title.sh]
+   #!/bin/sh
+   eval "$(jq -r '@sh "t=\(.conversation_title // "") id=\(.conversation_id // "")"' 2>/dev/null)" || exit 0
+   if [ -z "$t" ] && [ -n "$id" ]; then
+     for f in ~/.gemini/antigravity-cli/annotations/"$id".pbtxt ~/.gemini/antigravity/annotations/"$id".pbtxt; do
+       [ -f "$f" ] && t=$(sed -n 's/.*title:"\([^"]*\)".*/\1/p' "$f") && break
+     done
+   fi
+   [ -n "$t" ] && printf '%s\n' "$t"
+   exit 0
+   ```
+3. 赋予脚本可执行权限
+   :copy{code="chmod +x ~/.gemini/antigravity-cli/title.sh"}
+4. 在 `~/.gemini/antigravity-cli/settings.json` 中启用 `title` 配置（若未展开 `~`，请按需替换为实际绝对路径）
+   ```jsonc [~/.gemini/antigravity-cli/settings.json]
+   {
+     "title": {
+       "type": "command",
+       "command": "/Users/zhilu/.gemini/antigravity-cli/title.sh",
+       "enabled": true
+     }
+   }
+   ```
 
 ### 其他Coding Agent
 
-DeepSeek可以使用[Deepseek Harness预览版](https://www.deepseek.com/harness/)，接入[OpenRouter](https://openrouter.ai/workspaces/default)、[AMD Readon Cloud Token Factory](https://developer.amd.com.cn/radeon/tokenfactory)等中转站可以用[CLIProxyAPI](https://help.router-for.me/cn/introduction/quick-start)或[Magpie](https://usemagpie.ai/zh/)，按照他们的「Coding Agent客户端配置」文档接入[Pi](https://pi.dev/)用或者[Claude Code](https://code.claude.com/docs/zh-CN/quickstart)，但注意应该用API额度而不是违背用户协议地将Subscription转成本地API。
+DeepSeek可以使用[Deepseek Harness预览版](https://www.deepseek.com/harness/)，接入[OpenRouter](https://openrouter.ai/workspaces/default)、[AMD Radeon Cloud Token Factory](https://developer.amd.com.cn/radeon/tokenfactory)等中转站可以用[CLIProxyAPI](https://help.router-for.me/cn/introduction/quick-start)或[Magpie](https://usemagpie.ai/zh/)，按照他们的「Coding Agent客户端配置」文档接入[Pi](https://pi.dev/)用或者[Claude Code](https://code.claude.com/docs/zh-CN/quickstart)，但注意应该用API额度而不是违背用户协议地将Subscription转成本地API。
 
 ### AI用量
 

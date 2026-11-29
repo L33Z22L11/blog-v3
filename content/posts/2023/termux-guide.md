@@ -2,7 +2,7 @@
 title: Termux 简单指南
 description: Termux 安装、配置 SSH，切换国内源，安装 ZSH、X11 图形界面，探索更多可能性。
 date: 2023-11-13 21:50:08
-updated: 2024-04-28 20:25:16
+updated: 2026-11-28 18:45:00
 image: https://assets.zhilu.cyou/cover3/termux-guide.jpg
 categories: [技术]
 tags: [Termux, Android, 命令行]
@@ -20,8 +20,6 @@ tags: [Termux, Android, 命令行]
   :copy{code="pkg upgrade"}
 - 此时 `termux-change-repo`{lang="sh"} 也会更新，你可以重新选择镜像群组
   :copy{code="termux-change-repo"}
-- 启用 root 和 x11 仓库
-  :copy{code="pkg install root-repo x11-repo"}
 
 ## 安装 SSH
 
@@ -30,10 +28,15 @@ tags: [Termux, Android, 命令行]
   - 如果报错可能是因为没有执行 `pkg upgrade`{lang="sh"}。
 - 设置密码
   :copy{code="passwd"}
-- 启动 SSH 服务
+- 临时启动 SSH 服务（Termux 的 `sshd`{lang="sh"} 默认监听 `8022` 端口，免密登录配置可参考[SSH 免密登录](/2023/ssh-key-login)）
   :copy{code="sshd"}
-- 如果想要在 Termux 启动后自动启动 `sshd`{lang="sh"}，可以执行：
-  :copy{code="echo &quot;sshd&quot; >> ~/../usr/etc/profile"}
+- 如果想要通过 `termux-services` 在 Termux 启动后自动管理 `sshd`{lang="sh"}（无需再手动将 `sshd`{lang="sh"} 写入 `profile` 或 `.zprofile`）：
+  1. 安装 `termux-services`
+     :copy{code="pkg install termux-services"}
+  2. 重启 Termux，使服务守护进程生效
+  3. 启用 `sshd`{lang="sh"} 自启（也可按需一同启用 `ssh-agent`{lang="sh"}：`sv-enable ssh-agent`{lang="sh"}）
+     :copy{code="sv-enable sshd"}
+  后续可使用 `sv up/down/status sshd`{lang="sh"} 管理服务状态。
 
 ## 使用 Pacman 包管理器(可选)
 
@@ -52,7 +55,7 @@ tags: [Termux, Android, 命令行]
   :copy{code="pkg install vim"}
   - 也可以使用已安装的 Nano 编辑器。
 - 拟定欢迎语
-  - 我使用[TextKool](https://textkool.com/en/ascii-art-generator?font=ANSI%20Shadow)生成了艺术字。
+  - 我使用 [TAAG](https://patorjk.com/software/taag/#p=display&f=ANSI+Shadow) 生成了艺术字。
 - 将欢迎语写入 MOTD 文件
   :copy{code="vim ~/../usr/etc/motd"}
 
@@ -109,10 +112,10 @@ alias grep='grep --color=auto'
 - 初次启动时会进入 Powerlevel10k 的配置界面
   - 配置结束后，你也可以通过 `p10k configure`{lang="sh"} 重新配置主题。
 
-## 安装 Termux:X11 图形界面
+## 安装 Termux:X11 图形界面（可选）
 
-- 安装 Termux:X11 支持包
-  :copy{code="pkg install termux-x11-nightly"}
+- 启用 X11 仓库并安装 Termux:X11 支持包
+  :copy{code="pkg install x11-repo && pkg install termux-x11-nightly"}
 - 在手机上安装对应的 [APK文件](https://github.com/termux/termux-x11/releases/tag/nightly)。
 - 安装 Xfce4 桌面环境，也可以选择其他桌面环境
   :copy{code="pkg install xfce4 xfce4-goodies"}
@@ -121,4 +124,8 @@ alias grep='grep --color=auto'
 
 ## 更多
 
-安装了 Termux，还可以干什么？有人用它启动 code-server，有人用它搭建博客，有人用它开启 Minecraft 服务器，有人用它远程连接到自己的服务器……你可以通过搜索引擎了解更多可能。
+安装了 Termux，还可以干什么？
+
+- 搭配 [Tailscale](/2023/tailscale-incomplete-guide) 直接把手机或平板上的 Termux 当作统一的轻量运维终端，通过 SSH 直连家中电脑与各台设备，无需额外安装专用 SSH App。
+- 在大屏平板上借助 `termux-services` 常驻 `sshd` 与 `ssh-agent`，外出搭配键盘按需拉起 Xfce 桌面作为应急 Linux 终端；在已 Root 的设备上还可以把 Termux 当作本地服务与脚本的命令行入口。
+- 除此之外，也有人用它启动 code-server、搭建博客或开启 Minecraft 服务器，你可以通过搜索引擎了解更多可能。

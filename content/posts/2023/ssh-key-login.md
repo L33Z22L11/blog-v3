@@ -2,13 +2,13 @@
 title: SSH 免密登录
 description: 生成SSH密钥，启用公钥认证，将公钥添加至授权列表，实现 Windows/Linux/GitHub SSH 免密登录。
 date: 2023-12-25 16:15:00
-updated: 2024-12-26 20:32:04
+updated: 2026-11-28 19:29:00
 image: https://assets.zhilu.cyou/cover3/ssh-key-login.jpg
 categories: [技术]
 tags: [SSH, 远程访问]
 ---
 
-在终端中使用 SSH 之前，可以先美化终端以提升用户体验。
+在终端中使用 SSH 之前，可以先美化终端以提升用户体验（macOS 终端配置可参考[我的macOS与AI环境配置偏好](/2026/macos-ai-setup)）。
 
 ::link-banner
 ---
@@ -21,7 +21,7 @@ link: /2024/windows-terminal
 
 ## 生成SSH密钥
 
-ED225519 类型的密钥综合性能更好。
+ED25519 类型的密钥综合性能更好。
 
 :copy{code="ssh-keygen -t ed25519"}
 
@@ -29,15 +29,30 @@ ED225519 类型的密钥综合性能更好。
 
 ## 将公钥加入认证列表
 
-如果服务端是 Windows OpenSSH，请将服务端 `%ProgramData%\ssh\sshd_config` 文件中的此行取消注释（需要管理员权限）：
+- **Linux / macOS**：如果服务端支持密码登录，可以直接用 `ssh-copy-id`{lang="sh"} 一键追加公钥并自动设置权限；或者手动将**公钥**逐行添加到服务端的 `~/.ssh/authorized_keys` 中。注意 `~/.ssh` 目录权限应为 `700`，`authorized_keys` 文件权限推荐为 `600`（`644` 虽然大多也可用，但会让同机其他用户可读，推荐用 `600`），否则可能被服务端拒绝读取：
+  :copy{code="ssh-copy-id user@host"}
+  :copy{code="chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"}
+- **Windows OpenSSH**：编辑服务端 `%ProgramData%\ssh\sshd_config`（需要管理员权限），取消注释 `PubkeyAuthentication yes`{lang="sh"}，并注释掉文件末尾的 `Match Group administrators` 两行，使其统一读取用户目录下的 `~/.ssh/authorized_keys`（修改后在管理员 PowerShell 执行 `Restart-Service sshd`{lang="powershell"} 生效）：
 
 ```sh [%ProgramData%\ssh\sshd_config]
-# PubkeyAuthentication yes
+# 取消注释以启用公钥认证
+PubkeyAuthentication yes
+# 注释掉文件末尾这两行，使管理员账户也读取用户目录下的 ~/.ssh/authorized_keys
+# Match Group administrators
+#        AuthorizedKeysFile __PROGRAMDATA__/ssh/administrators_authorized_keys
 ```
 
-在 `~/.ssh/authorized_keys` 文件中逐行添加**公钥**即可。此文件的权限应当是 `644`，否则可能会被拒绝读取（也就是无法用SSH公钥认证登录）。
-
 示例：[我的SSH公钥](https://gist.github.com/L33Z22L11/fdac255fe90aa9677bf530e7792db703)
+
+### 修改 Windows OpenSSH 默认 Shell
+
+Windows OpenSSH 登录后默认进入 `cmd.exe`{lang="sh"}，推荐将默认 Shell 改为新版 **PowerShell**（`pwsh.exe`{lang="powershell"}，而非旧版 Windows PowerShell `powershell.exe`{lang="powershell"}），参考 [微软 OpenSSH 配置说明](https://learn.microsoft.com/zh-cn/windows-server/administration/openssh/openssh-server-configuration#configuring-the-default-shell-for-openssh-in-windows)。修改注册表后下次 SSH 登录即生效，无需重启 `sshd`{lang="powershell"}（管理员 PowerShell）：
+
+```powershell
+# 若尚未安装 PowerShell：winget install Microsoft.PowerShell
+# 可先用 (Get-Command pwsh).Source 确认实际路径
+New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Program Files\PowerShell\7\pwsh.exe" -PropertyType String -Force
+```
 
 ## 避免每次输入用户名和IP地址
 
