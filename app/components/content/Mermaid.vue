@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
-
 const props = defineProps<{
 	code: string
 	caption?: string
@@ -8,34 +6,28 @@ const props = defineProps<{
 }>()
 
 const container = useTemplateRef('mermaid')
-const modalContent = useTemplateRef('modalContent')
-const [DefineModal, Modal] = createReusableTemplate<{ open: boolean, style: CSSProperties }>({ inheritAttrs: false })
-const { open, close, status } = useModalStore().use(() => h(Modal), { unique: true })
-const expanded = computed(() => !!modalContent.value)
-const placeholderHeight = ref(0)
+const dialog = useTemplateRef('dialog')
+const expanded = ref(false)
 const rotation = ref(0)
+const title = computed(() => props.caption || props.meta || 'Mermaid 图表')
 
-function expand() {
-	if (status.value !== 'closed')
-		return
-	placeholderHeight.value = container.value?.offsetHeight ?? 0
+async function expand() {
 	rotation.value = 0
-	open()
+	expanded.value = true
+	await nextTick()
+	dialog.value?.showModal()
 }
-
-onKeyStroke('Escape', () => status.value === 'open' && close())
-onScopeDispose(() => status.value !== 'closed' && close())
 
 const id = useId()
 const isVisible = useElementVisibility(container, { rootMargin: '50%' })
 const shouldRender = ref(false)
 whenever(isVisible, () => shouldRender.value = true, { once: true })
 
-const diagram = computedAsync<{ svg?: string, error?: string }>(async () => {
+const diagram = computedAsync(async () => {
 	// 异步依赖需在 await 之前读取
 	const { code } = props
 	if (import.meta.server || !shouldRender.value)
-		return {}
+		return
 
 	try {
 		const { renderAsync } = await import('pele/lazy')
@@ -43,89 +35,83 @@ const diagram = computedAsync<{ svg?: string, error?: string }>(async () => {
 		await Promise.all([nextTick(), document.fonts.ready])
 
 		const fontFamily = container.value ? getComputedStyle(container.value).fontFamily : undefined
-		const { svg } = await renderAsync(code, {
+		const { svg, width, height } = await renderAsync(code, {
 			idPrefix: id,
 			fontFamily,
 			responsive: false,
 		})
-		const element = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('svg')!
-		if (element.viewBox.baseVal.width)
-			element.setAttribute('width', String(element.viewBox.baseVal.width))
-		if (!element.getAttribute('height') && element.viewBox.baseVal.height)
-			element.setAttribute('height', String(element.viewBox.baseVal.height))
-		element.style.removeProperty('max-width')
-		return { svg: element.outerHTML }
+		return { svg, width, height }
 	}
 	catch (error) {
 		return { error: error instanceof Error ? error.message : String(error) }
 	}
-}, {})
+})
 
-const nonGraphicalTags = new Set(['style', 'defs', 'title', 'desc'])
-
-const displaySvg = computed(() => {
-	if (!expanded.value || !rotation.value || !diagram.value.svg)
-		return diagram.value.svg
-
-	const svg = new DOMParser().parseFromString(diagram.value.svg, 'image/svg+xml').querySelector('svg')!
-	const { x, y, width, height } = svg.viewBox.baseVal
-	const cx = x + width / 2
-	const cy = y + height / 2
-	const [w, h] = rotation.value % 180 ? [height, width] : [width, height]
-	const group = svg.ownerDocument.createElementNS(svg.namespaceURI, 'g')
-	group.setAttribute('transform', `rotate(${rotation.value} ${cx} ${cy})`)
-	const graphical = [...svg.childNodes].filter(
-		node => !(node instanceof Element && nonGraphicalTags.has(node.localName)),
-	)
-	group.append(...graphical)
-	svg.append(group)
-	svg.setAttribute('viewBox', `${cx - w / 2} ${cy - h / 2} ${w} ${h}`)
-	svg.setAttribute('width', String(w))
-	svg.setAttribute('height', String(h))
-	return svg.outerHTML
+// 旋转时交换布局宽高，避免重建 SVG 节点。
+const chartStyle = computed(() => {
+	if (!diagram.value?.svg)
+		return
+	const { width, height } = diagram.value
+	const sideways = rotation.value % 180 !== 0
+	return {
+		'width': `${sideways ? height : width}px`,
+		'height': `${sideways ? width : height}px`,
+		'--rotation': `${rotation.value}deg`,
+	}
 })
 </script>
 
 <template>
-<DefineModal v-slot="{ open: visible, style }">
-	<Transition name="float-in">
-		<Tab v-if="visible" class="mermaid-modal" :style :tabs="['图表', '源代码']" role="dialog" aria-modal="true" :aria-label="caption || meta || 'Mermaid 图表'">
-			<template #prefix="{ activeTab }">
-				<button v-if="activeTab === 1" type="button" class="rotate" aria-label="顺时针旋转图表" title="顺时针旋转 90°" @click="rotation = (rotation + 90) % 360">
-					<Icon name="tabler:rotate-clockwise" />
-				</button>
-			</template>
-			<template #suffix>
-				<button type="button" class="close" aria-label="关闭图表" @click="close()">
-					<Icon name="tabler:x" />
-				</button>
-			</template>
-			<template #tab1>
-				<div ref="modalContent" />
-			</template>
-			<template #tab2>
-				<ProsePre :code language="mermaid" meta="expand" />
-			</template>
-		</Tab>
-	</Transition>
-</DefineModal>
+<figure ref="mermaid" class="mermaid-diagram">
+	<template v-if="diagram?.svg">
+		<!-- 保留预览尺寸和键盘焦点，SVG 只在一处渲染，避免重复 id。 -->
+		<button
+			type="button"
+			class="mermaid-content preview"
+			:style="{ width: `${diagram.width}px`, aspectRatio: `${diagram.width} / ${diagram.height}` }"
+			aria-haspopup="dialog"
+			:aria-label="`放大 ${title}`"
+			@click="expand"
+		>
+			<span v-if="!expanded" inert v-html="diagram.svg" />
+		</button>
 
-<figure ref="mermaid" class="mermaid-diagram" :style="{ minHeight: expanded ? `${placeholderHeight}px` : undefined }">
-	<!-- SVG 只在一处显示，保留选字和样式继承，避免重复 SVG id。 -->
-	<Teleport v-if="diagram.svg" :to="modalContent || 'body'" :disabled="!expanded">
-		<div
-			class="mermaid-content"
-			:class="{ preview: !expanded }"
-			:tabindex="expanded ? undefined : 0"
-			:role="expanded ? undefined : 'button'"
-			:aria-label="expanded ? undefined : '放大 Mermaid 图表'"
-			@click="expand()"
-			@keydown.enter="expand()"
-			@keydown.space.prevent="expand()"
-			v-html="displaySvg"
-		/>
-	</Teleport>
-	<template v-else-if="diagram.error">
+		<dialog
+			v-if="expanded"
+			ref="dialog"
+			class="mermaid-modal"
+			:aria-label="title"
+			@click.self="dialog?.close()"
+			@close="expanded = false"
+		>
+			<Tab :tabs="['图表', '源代码']">
+				<template #prefix="{ activeTab }">
+					<button
+						v-if="activeTab === 1"
+						type="button"
+						class="rotate"
+						aria-label="顺时针旋转图表"
+						title="顺时针旋转 90°"
+						@click="rotation = (rotation + 90) % 360"
+					>
+						<Icon name="tabler:rotate-clockwise" />
+					</button>
+				</template>
+				<template #suffix>
+					<button type="button" class="close" aria-label="关闭图表" @click="dialog?.close()">
+						<Icon name="tabler:x" />
+					</button>
+				</template>
+				<template #tab1>
+					<div class="mermaid-content chart" :style="chartStyle" v-html="diagram.svg" />
+				</template>
+				<template #tab2>
+					<ProsePre :code language="mermaid" meta="expand" />
+				</template>
+			</Tab>
+		</dialog>
+	</template>
+	<template v-else-if="diagram?.error">
 		<details class="mermaid-error">
 			<summary>图表渲染失败，查看错误详情</summary>
 			<pre>{{ diagram.error }}</pre>
@@ -166,20 +152,29 @@ const displaySvg = computed(() => {
 	--pele-font-mono: var(--font-monospace);
 	--pele-radius: 4px;
 
-	width: fit-content;
 	margin-inline: auto;
 	line-height: 1.4;
 
 	&.preview {
+		display: block;
 		max-width: 100%;
 		cursor: zoom-in;
 		user-select: none;
 	}
 
-	&:not(.preview) {
+	&.chart {
 		--pele-bg: var(--c-bg);
 
+		display: grid;
+		grid-template: max-content / max-content;
+		place-content: center;
+		overflow: clip;
 		padding: 1rem;
+		box-sizing: content-box;
+
+		:deep(svg) {
+			transform: rotate(var(--rotation));
+		}
 	}
 
 	:deep(svg) {
@@ -193,8 +188,11 @@ const displaySvg = computed(() => {
 	}
 }
 
+:global(html:has(.mermaid-modal[open])) {
+	overflow: hidden;
+}
+
 .mermaid-modal {
-	position: fixed;
 	overflow: clip;
 	inset: 0;
 	width: fit-content;
@@ -207,9 +205,15 @@ const displaySvg = computed(() => {
 	border-radius: 0.5rem;
 	box-shadow: var(--box-shadow-2), var(--box-shadow-3);
 	background-color: var(--c-bg);
+	color: inherit;
 
-	&.float-in-leave-active {
-		position: fixed !important;
+	&::backdrop {
+		background-color: #0003;
+		backdrop-filter: blur(4px);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		animation: float-in var(--motion-duration) var(--motion-easing);
 	}
 
 	.close,
@@ -249,7 +253,7 @@ const displaySvg = computed(() => {
 
 	:deep(.tab-content) {
 		overflow: auto;
-		max-height: calc(90dvh - 3rem);
+		max-height: calc(90dvh - 3rem - 2px);
 		margin: 0;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
