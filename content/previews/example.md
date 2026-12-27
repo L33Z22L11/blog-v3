@@ -298,10 +298,12 @@ w: 我 呀 | 我 爱 | 你 | 你 爱 我 | 我 爱 你 蜜 雪 冰 城 甜 蜜 |
 
 ### 图表渲染
 
-> 由自编写的remark-code-component插件实现，语法参见 [Mermaid 文档](https://mermaid.js.org/intro/syntax-reference.html)。图表跟随亮暗色模式重绘，进入视口附近才会加载渲染器。超宽图表可横向滚动，悬停或点击图表可切换为适应宽度。
+> 用 `mermaid` 代码块绘图，语法参见 [Mermaid 文档](https://mermaid.js.org/intro/syntax-reference.html)。在 `mermaid` 后加空格和文字即可添加图注。自编的 `remark-code-component` 插件会将代码块转换为图表组件，在图表接近视口时加载 [Pele](https://pele.run) 渲染，配色跟随亮暗模式切换。
+>
+> 图表默认适应正文宽度。点击图表可按原始尺寸查看，支持双向滚动、旋转和选字。切换到“源代码”标签可查看和复制源码，按 Esc 关闭弹层。
 
 ````demo wrap expand
-```mermaid
+```mermaid 间断点的分类
 graph TD
     A[间断点] --> B[第一类间断点]
     A --> C[第二类间断点]
