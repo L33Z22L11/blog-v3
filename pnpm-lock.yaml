@@ -343,6 +343,7 @@ catalogs:
 patchedDependencies:
   '@nuxt/image': 579706651997597c070d331e56e6cf9f3deb05477e3696c678c5c49ff614ea9c
   '@nuxtjs/mdc': e0283e75f475e855851a8b791250710895e1946f9f5e93eef1d27db151c44a64
+  '@vueuse/core@15.1.0': 7f330a0e0f171f3fb764e9c6dc8c85e39cf0fa72872b0bfed1e7bab4b419193b
   ipx: 2e5548ae5d736ba30cec5dac96383122d63b6056b4b116d4138668889c9a9360
   nitropack: eae74d219fbbdd4beb618f68e5b44cd9b96c3b215f7b5797207cf15fa49dda6e
   plain-shiki: 56851d6c1b4dd6fc387d2cd7e584f71d4da7066ca6177e1df1cdae8903dd72be
@@ -386,7 +387,7 @@ importers:
         version: 4.6.0
       '@vueuse/core':
         specifier: catalog:util
-        version: 15.1.0(vue@3.5.46(typescript@6.0.3))
+        version: 15.1.0(patch_hash=7f330a0e0f171f3fb764e9c6dc8c85e39cf0fa72872b0bfed1e7bab4b419193b)(vue@3.5.46(typescript@6.0.3))
       '@vueuse/nuxt':
         specifier: catalog:util
         version: 15.1.0(9ebd5e3fa9a4a8f3750173f59f5beeca)
@@ -10675,7 +10676,7 @@ snapshots:
       '@vueuse/shared': 14.4.0(vue@3.5.46(typescript@6.0.3))
       vue: 3.5.46(typescript@6.0.3)
 
-  '@vueuse/core@15.1.0(vue@3.5.46(typescript@6.0.3))':
+  '@vueuse/core@15.1.0(patch_hash=7f330a0e0f171f3fb764e9c6dc8c85e39cf0fa72872b0bfed1e7bab4b419193b)(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       '@types/web-bluetooth': 0.0.22
       '@vueuse/metadata': 15.1.0
@@ -10689,7 +10690,7 @@ snapshots:
   '@vueuse/nuxt@15.1.0(9ebd5e3fa9a4a8f3750173f59f5beeca)':
     dependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.5.2)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.2.3)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.2.7)(unplugin@3.3.0(esbuild@0.28.2)(rolldown@1.2.7)(rollup@4.63.1)(vite@8.2.2(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.0)(sass@1.104.0)(terser@5.51.2)(yaml@2.9.0)))
-      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(patch_hash=7f330a0e0f171f3fb764e9c6dc8c85e39cf0fa72872b0bfed1e7bab4b419193b)(vue@3.5.46(typescript@6.0.3))
       '@vueuse/metadata': 15.1.0
       local-pkg: 2.0.0
       nuxt: 4.5.2(@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.7(@babel/core@7.29.7(supports-color@10.2.2)))(@oxc-project/types@0.148.0)(@parcel/watcher@2.6.0)(@types/node@26.4.1)(@vue/compiler-sfc@3.5.46)(commander@15.0.0)(db0@0.3.4)(esbuild@0.28.2)(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(lightningcss@1.33.0)(magicast@0.5.4)(meow@14.1.0)(optionator@0.9.4)(oxc-parser@0.143.0)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(rolldown@1.2.7)(rollup-plugin-visualizer@7.1.1(rolldown@1.2.7)(rollup@4.63.1))(rollup@4.63.1)(sass-embedded@1.104.0)(sass@1.104.0)(srvx@0.11.22)(stylelint@17.15.0(supports-color@10.2.2)(typescript@6.0.3))(supports-color@10.2.2)(terser@5.51.2)(typescript@6.0.3)(vite@8.2.2(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.0)(sass@1.104.0)(terser@5.51.2)(yaml@2.9.0))(yaml@2.9.0)

@@ -39,7 +39,7 @@ const isWrap = ref(meta.value.wrap)
 const byteSize = computed(() => formatBytes(new TextEncoder().encode(props.code).length))
 
 const codeblock = useTemplateRef('codeblock')
-const { copy, copied, copyPending } = useCopy(codeblock)
+const { copy, copied } = useCopy(codeblock)
 const shiki = useShiki()
 const rawHtml = ref(escape(props.code))
 
@@ -54,16 +54,6 @@ function getIndent() {
 }
 
 onMounted(async () => {
-	// 原生模态框外的元素不可选中，VueUse 回退复制时无法选中挂在 body 下的临时文本框。
-	if (codeblock.value?.closest('dialog')) {
-		useEventListener(document, 'copy', (event) => {
-			if (!copyPending.value || !event.clipboardData)
-				return
-			event.clipboardData.setData('text/plain', codeblock.value?.textContent ?? props.code)
-			event.preventDefault()
-		})
-	}
-
 	rawHtml.value = await shiki.codeToHtml(props.code.trimEnd(), {
 		language: props.language,
 		transformerOptions: [compConf.value.enableIndentGuide ? 'ignoreRenderWhitespace' : 'ignoreRenderIndentGuides'],

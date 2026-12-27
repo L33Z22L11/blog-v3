@@ -85,6 +85,8 @@ patchedDependencies:
   # 代码块不将 tab 转为空格
   # 行内代码 props.code 传入原文
   '@nuxtjs/mdc': patches/@nuxtjs__mdc.patch
+  # 原生模态框内回退复制时无法聚焦临时文本框 https://github.com/vueuse/vueuse/pull/5776
+  '@vueuse/core@15.1.0': patches/@vueuse__core@15.1.0.patch
   # IPX 的 Sharp 无法处理 ICO ，但改变运行时 NuxtImg provider 有类型问题 https://github.com/nuxt/image/issues/2174
   ipx: patches/ipx.patch
   # 重定向响应头中的非 ASCII 字符需要编码 https://github.com/nitrojs/nitro/issues/4323

@@ -1,0 +1,28 @@
+diff --git a/dist/index.js b/dist/index.js
+index 9d422cec757b6139cb9448f3e1c5a2113955ae9d..855b57aa64f0a7e2a1ef5cdf4e14481d8f8a3669 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1683,10 +1683,20 @@ function useClipboard(options = {}) {
+ 		ta.style.position = "absolute";
+ 		ta.style.opacity = "0";
+ 		ta.setAttribute("readonly", "");
++		function onCopy(event) {
++			if (event.defaultPrevented || !event.clipboardData) return;
++			event.clipboardData.setData("text/plain", value);
++			event.preventDefault();
++		}
+ 		document.body.appendChild(ta);
+-		ta.select();
+-		document.execCommand("copy");
+-		ta.remove();
++		try {
++			ta.select();
++			if (document.activeElement !== ta) document.addEventListener("copy", onCopy);
++			document.execCommand("copy");
++		} finally {
++			document.removeEventListener("copy", onCopy);
++			ta.remove();
++		}
+ 	}
+ 	function legacyRead() {
+ 		var _document$getSelectio, _document, _document$getSelectio2;
